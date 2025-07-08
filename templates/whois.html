@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}WHOIS Online - Consulta WHOIS Gratuita{% endblock %}
+{% block description %}Ferramenta gratuita de WHOIS. Consulte informações de registro de domínios: proprietário, registrar, datas de criação e expiração.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1><i class="fas fa-id-card text-success"></i> WHOIS Lookup</h1>
+                <p class="lead">Consulte informações de registro de domínios</p>
+            </div>
+            
+            <!-- Tool -->
+            <div class="card">
+                <div class="card-body">
+                    <form id="whoisForm">
+                        <div class="mb-3">
+                            <label for="domain" class="form-label">Domínio</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="domain" 
+                                       placeholder="exemplo.com" required>
+                                <button class="btn btn-success" type="submit">
+                                    <i class="fas fa-search"></i> Consultar
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div id="loading" class="text-center d-none">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Carregando...</span>
+                        </div>
+                    </div>
+                    
+                    <div id="results"></div>
+                </div>
+            </div>
+            
+            <!-- Educational Content -->
+            <div class="mt-5">
+                <h3>O que é WHOIS?</h3>
+                <p>
+                    WHOIS é um protocolo de consulta que permite obter informações sobre 
+                    o registro de domínios, incluindo dados do proprietário, registrador 
+                    e datas importantes.
+                </p>
+                
+                <h4>Informações disponíveis:</h4>
+                <ul>
+                    <li><strong>Registrador:</strong> Empresa responsável pelo registro</li>
+                    <li><strong>Data de criação:</strong> Quando o domínio foi registrado</li>
+                    <li><strong>Data de expiração:</strong> Quando o registro expira</li>
+                    <li><strong>Servidores DNS:</strong> Name servers do domínio</li>
+                    <li><strong>Status:</strong> Status atual do domínio</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <strong>Nota:</strong> Devido à GDPR, muitas informações pessoais 
+                    não são mais exibidas publicamente no WHOIS.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('whoisForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const domain = document.getElementById('domain').value.trim();
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    if (!domain) return;
+    
+    loading.classList.remove('d-none');
+    results.innerHTML = '';
+    
+    fetch(`/api/whois/${domain}`)
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none');
+            
+            if (data.error) {
+                results.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                return;
+            }
+            
+            let html = '<div class="result-box">';
+            html += `<h5>Informações WHOIS para: ${domain}</h5>`;
+            html += '<table class="table table-striped">';
+            
+            Object.keys(data).forEach(key => {
+                if (data[key] && key !== 'error') {
+                    const label = key.charAt(0).toUpperCase() + key.slice(1).replace('_', ' ');
+                    const value = Array.isArray(data[key]) ? data[key].join(', ') : data[key];
+                    html += `<tr><td><strong>${label}:</strong></td><td>${value}</td></tr>`;
+                }
+            });
+            
+            html += '</table></div>';
+            results.innerHTML = html;
+        })
+        .catch(error => {
+            loading.classList.add('d-none');
+            results.innerHTML = `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-eye"></i> IPShow
+        </h1>
+        <p class="lead mb-4">
+            Mostre e descubra tudo sobre sua rede! DNS, WHOIS, IP e muito mais - tudo gratuito!
+        </p>
+        <a href="#tools" class="btn btn-light btn-lg">
+            <i class="fas fa-tools"></i> Ver Ferramentas
+        </a>
+    </div>
+</section>
+
+<!-- Tools Section -->
+<section id="tools" class="py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col">
+                <h2>Ferramentas do IPShow</h2>
+                <p class="text-muted">Mostre e descubra tudo sobre redes de forma simples</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <!-- DNS Tools -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                        <h5>DNS Lookup</h5>
+                        <p class="card-text">Consulte registros DNS (A, AAAA, MX, NS, TXT) de qualquer domínio</p>
+                        <a href="/dns-lookup" class="btn btn-primary">Consultar DNS</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-globe fa-3x text-primary mb-3"></i>
+                        <h5>DNS Propagação</h5>
+                        <p class="card-text">Verifique se seu DNS propagou globalmente em servidores ao redor do mundo</p>
+                        <a href="/dns-propagation" class="btn btn-primary">Verificar Propagação</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-tachometer-alt fa-3x text-warning mb-3"></i>
+                        <h5>DNS Speed Test</h5>
+                        <p class="card-text">Compare a velocidade de resolução DNS entre diferentes servidores</p>
+                        <a href="/dns-speed" class="btn btn-warning">Testar Velocidade</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- IP Tools -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-network-wired fa-3x text-info mb-3"></i>
+                        <h5>IP Tools</h5>
+                        <p class="card-text">Analise endereços IP, DNS reverso e informações de rede</p>
+                        <a href="/ip-tools" class="btn btn-info">Analisar IP</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-map-marker-alt fa-3x text-danger mb-3"></i>
+                        <h5>Geolocalização IP</h5>
+                        <p class="card-text">Descubra a localização geográfica de qualquer endereço IP</p>
+                        <a href="/ip-geolocation" class="btn btn-danger">Localizar IP</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-calculator fa-3x text-secondary mb-3"></i>
+                        <h5>Calculadora IP</h5>
+                        <p class="card-text">Calcule sub-redes, máscaras de rede e ranges de IP</p>
+                        <a href="/subnet-calc" class="btn btn-secondary">Calcular</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Tools -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-shield-alt fa-3x text-success mb-3"></i>
+                        <h5>SSL Checker</h5>
+                        <p class="card-text">Verifique certificados SSL/TLS, validade e configurações de segurança</p>
+                        <a href="/ssl-checker" class="btn btn-success">Verificar SSL</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-info-circle fa-3x text-dark mb-3"></i>
+                        <h5>WHOIS Lookup</h5>
+                        <p class="card-text">Descubra informações de registro de domínios e proprietários</p>
+                        <a href="/whois" class="btn btn-dark">Consultar WHOIS</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-4">
+                <div class="card tool-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-blog fa-3x text-purple mb-3"></i>
+                        <h5>Blog Educativo</h5>
+                        <p class="card-text">Aprenda sobre redes, DNS, segurança e tecnologias com nossos guias</p>
+                        <a href="/blog" class="btn btn-outline-primary">Ver Artigos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Educational Content -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2>Aprenda Sobre Redes</h2>
+                <p class="lead mb-4">
+                    Nosso objetivo é educar sobre tecnologias de rede através de ferramentas práticas e conteúdo didático.
+                </p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-book text-primary"></i> O que é DNS?
+                        </h5>
+                        <p class="card-text">
+                            Entenda como funciona o sistema de nomes de domínio e sua importância na internet.
+                        </p>
+                        <a href="/blog" class="btn btn-outline-primary">Leia Mais</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-network-wired text-success"></i> Subnetting
+                        </h5>
+                        <p class="card-text">
+                            Aprenda a dividir redes IP e calcular máscaras de sub-rede.
+                        </p>
+                        <a href="/blog" class="btn btn-outline-success">Leia Mais</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-shield-alt text-warning"></i> Segurança de Rede
+                        </h5>
+                        <p class="card-text">
+                            Conceitos básicos de segurança em redes de computadores.
+                        </p>
+                        <a href="/blog" class="btn btn-outline-warning">Leia Mais</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2>Por que usar nossas ferramentas?</h2>
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Gratuito:</strong> Todas as ferramentas são 100% gratuitas
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Educativo:</strong> Foco em aprendizado e educação
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Rápido:</strong> Resultados instantâneos
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Seguro:</strong> Não armazenamos dados pessoais
+                    </li>
+                </ul>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://via.placeholder.com/500x300/667eea/ffffff?text=Network+Tools" 
+                     class="img-fluid rounded" alt="Network Tools">
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}IP Tools - Análise de IP e DNS Reverso{% endblock %}
+{% block description %}Ferramentas gratuitas de análise de IP: informações detalhadas, DNS reverso, verificação de tipo de IP (público/privado).{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1><i class="fas fa-globe text-warning"></i> IP Tools</h1>
+                <p class="lead">Análise de endereços IP e DNS reverso</p>
+            </div>
+            
+            <!-- Tool -->
+            <div class="card">
+                <div class="card-body">
+                    <form id="ipForm">
+                        <div class="mb-3">
+                            <label for="ip" class="form-label">Endereço IP</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="ip" 
+                                       placeholder="192.168.1.1 ou 2001:db8::1" required>
+                                <button class="btn btn-warning" type="submit">
+                                    <i class="fas fa-search"></i> Analisar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-info w-100" onclick="checkReverse()">
+                                    <i class="fas fa-undo"></i> DNS Reverso
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-success w-100" onclick="useMyIP()">
+                                    <i class="fas fa-user"></i> Meu IP
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-warning w-100" onclick="getPublicIP()">
+                                    <i class="fas fa-globe"></i> IP Público
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div id="loading" class="text-center d-none">
+                        <div class="spinner-border text-warning" role="status">
+                            <span class="visually-hidden">Carregando...</span>
+                        </div>
+                    </div>
+                    
+                    <div id="results"></div>
+                </div>
+            </div>
+            
+            <!-- Educational Content -->
+            <div class="mt-5">
+                <h3>Sobre Endereços IP</h3>
+                <p>
+                    Um endereço IP (Internet Protocol) é um identificador numérico 
+                    único atribuído a cada dispositivo conectado a uma rede.
+                </p>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>IPv4</h4>
+                        <ul>
+                            <li>32 bits (4 octetos)</li>
+                            <li>Formato: 192.168.1.1</li>
+                            <li>~4.3 bilhões de endereços</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h4>IPv6</h4>
+                        <ul>
+                            <li>128 bits (8 grupos)</li>
+                            <li>Formato: 2001:db8::1</li>
+                            <li>340 undecilhões de endereços</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h4>Tipos de IP:</h4>
+                <ul>
+                    <li><strong>Público:</strong> Roteável na internet</li>
+                    <li><strong>Privado:</strong> Uso interno em redes locais</li>
+                    <li><strong>Reservado:</strong> Para usos especiais</li>
+                    <li><strong>Multicast:</strong> Para comunicação em grupo</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('ipForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    analyzeIP();
+});
+
+function analyzeIP() {
+    const ip = document.getElementById('ip').value.trim();
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    if (!ip) return;
+    
+    loading.classList.remove('d-none');
+    results.innerHTML = '';
+    
+    fetch(`/api/ip/${ip}`)
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none');
+            displayIPResults(data, ip);
+        })
+        .catch(error => {
+            loading.classList.add('d-none');
+            results.innerHTML = `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+        });
+}
+
+function checkReverse() {
+    const ip = document.getElementById('ip').value.trim();
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    if (!ip) {
+        alert('Digite um IP primeiro');
+        return;
+    }
+    
+    loading.classList.remove('d-none');
+    
+    fetch(`/api/reverse/${ip}`)
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none');
+            
+            if (data.error) {
+                results.innerHTML = `<div class="alert alert-warning">${data.error}</div>`;
+                return;
+            }
+            
+            results.innerHTML = `
+                <div class="result-box">
+                    <h5>DNS Reverso para: ${ip}</h5>
+                    <p><strong>Hostname:</strong> <code>${data.hostname}</code></p>
+                </div>
+            `;
+        })
+        .catch(error => {
+            loading.classList.add('d-none');
+            results.innerHTML = `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+        });
+}
+
+function useMyIP() {
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    loading.classList.remove('d-none');
+    
+    // Usar API local para obter IP do cliente
+    fetch('/api/myip')
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none');
+            document.getElementById('ip').value = data.ip;
+            
+            results.innerHTML = `
+                <div class="alert alert-info">
+                    <strong>Seu IP:</strong> ${data.ip} ${data.version ? '(' + data.version + ')' : ''}
+                    <br>
+                    <small>Clique em "Analisar" para obter mais informações</small>
+                </div>
+            `;
+        })
+        .catch(error => {
+            loading.classList.add('d-none');
+            results.innerHTML = `<div class="alert alert-danger">Erro ao obter IP: ${error.message}</div>`;
+        });
+}
+
+function getPublicIP() {
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    loading.classList.remove('d-none');
+    
+    // Usar serviço externo para obter IP público
+    fetch('https://api.ipify.org?format=json')
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none');
+            document.getElementById('ip').value = data.ip;
+            
+            results.innerHTML = `
+                <div class="alert alert-success">
+                    <strong>Seu IP público (IPv4):</strong> ${data.ip}
+                    <br>
+                    <small>Clique em "Analisar" para obter mais informações</small>
+                </div>
+            `;
+        })
+        .catch(error => {
+            // Tentar IPv6
+            fetch('https://api6.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    loading.classList.add('d-none');
+                    document.getElementById('ip').value = data.ip;
+                    
+                    results.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>Seu IP público (IPv6):</strong> ${data.ip}
+                            <br>
+                            <small>Clique em "Analisar" para obter mais informações</small>
+                        </div>
+                    `;
+                })
+                .catch(error2 => {
+                    loading.classList.add('d-none');
+                    results.innerHTML = `<div class="alert alert-danger">Erro ao obter IP público: ${error.message}</div>`;
+                });
+        });
+}
+
+function displayIPResults(data, ip) {
+    const results = document.getElementById('results');
+    
+    if (data.error) {
+        results.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+        return;
+    }
+    
+    const typeColor = data.is_private ? 'success' : 'primary';
+    const typeText = data.is_private ? 'Privado' : 'Público';
+    
+    let html = '<div class="result-box">';
+    html += `<h5>Análise do IP: ${ip}</h5>`;
+    html += '<table class="table table-striped">';
+    html += `<tr><td><strong>Endereço:</strong></td><td><code>${data.ip}</code></td></tr>`;
+    html += `<tr><td><strong>Versão:</strong></td><td>IPv${data.version}</td></tr>`;
+    html += `<tr><td><strong>Tipo:</strong></td><td><span class="badge bg-${typeColor}">${typeText}</span></td></tr>`;
+    
+    if (data.is_multicast) {
+        html += `<tr><td><strong>Multicast:</strong></td><td><span class="badge bg-warning">Sim</span></td></tr>`;
+    }
+    
+    if (data.is_reserved) {
+        html += `<tr><td><strong>Reservado:</strong></td><td><span class="badge bg-secondary">Sim</span></td></tr>`;
+    }
+    
+    html += '</table>';
+    
+    if (data.is_private) {
+        html += '<div class="alert alert-info"><strong>IP Privado:</strong> Este endereço é usado em redes locais e não é roteável na internet.</div>';
+    }
+    
+    html += '</div>';
+    results.innerHTML = html;
+}
+</script>
+{% endblock %}

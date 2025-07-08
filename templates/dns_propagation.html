@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+
+{% block title %}Verificador de Propagação DNS - IPShow{% endblock %}
+{% block description %}Verificador de propagação DNS global. Teste como seu domínio está se resolvendo em servidores DNS ao redor do mundo.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1><i class="fas fa-globe text-primary"></i> Verificador de Propagação DNS</h1>
+                <p class="lead">Verifique como seu domínio está se resolvendo globalmente</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="domain" class="form-label">
+                            <i class="fas fa-search"></i> Domínio para verificar
+                        </label>
+                        <div class="input-group">
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="domain" 
+                                   placeholder="exemplo.com"
+                                   value="">
+                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-search"></i> Verificar Propagação
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="checkPropagation(true)">
+                                    <i class="fas fa-globe"></i> Análise Completa (54 servidores globais)
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" onclick="checkPropagation(false)">
+                                    <i class="fas fa-bolt"></i> Análise Rápida (4 servidores principais)
+                                </a></li>
+                            </ul>
+                        </div>
+                        <div class="form-text">Digite apenas o domínio (sem http:// ou www). <strong>Análise Completa:</strong> 54 servidores DNS globais. <strong>Análise Rápida:</strong> 4 servidores principais.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading -->
+            <div id="loading" class="text-center py-4" style="display: none;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Verificando...</span>
+                </div>
+                <p class="mt-2">Testando <span id="total-servers">54</span> servidores DNS globalmente...</p>
+                <p class="small text-muted">Resultados aparecem em tempo real conforme completam</p>
+                <div class="progress mt-3" style="height: 20px;">
+                    <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" 
+                         role="progressbar" style="width: 0%">
+                         <span id="progress-text">Iniciando...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Results -->
+            <div id="results" style="display: none;">
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar"></i> Resultados da Propagação DNS
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Status geral -->
+                        <div id="propagation-status" class="alert mb-4"></div>
+                        
+                        <!-- Resumo -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>Status da Propagação</h6>
+                                        <span id="status-badge" class="badge fs-6"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>Servidores Testados</h6>
+                                        <span id="servers-tested" class="fs-4 text-info"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>Sucessos</h6>
+                                        <span id="servers-success" class="fs-4 text-success"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>IPs Únicos</h6>
+                                        <span id="unique-ips" class="fs-4 text-primary"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Filtros -->
+                        <div class="mb-3">
+                            <h6><i class="fas fa-filter"></i> Filtros</h6>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="filterServers('all')">
+                                    Todos (<span id="count-all"></span>)
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm" onclick="filterServers('success')">
+                                    Sucessos (<span id="count-success"></span>)
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="filterServers('error')">
+                                    Erros (<span id="count-error"></span>)
+                                </button>
+                                <button type="button" class="btn btn-outline-info btn-sm" onclick="filterServers('fast')">
+                                    Rápidos < 100ms (<span id="count-fast"></span>)
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Resultados por servidor -->
+                        <h6><i class="fas fa-server"></i> Detalhes por Servidor DNS</h6>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Servidor DNS</th>
+                                        <th>IP do Servidor</th>
+                                        <th>Status</th>
+                                        <th>IPs Resolvidos</th>
+                                        <th>Tempo (ms)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dns-servers-table">
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- IPs únicos -->
+                        <div id="unique-ips-section" class="mt-4">
+                            <h6><i class="fas fa-list"></i> Todos os IPs Encontrados</h6>
+                            <div id="ip-list" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error -->
+            <div id="error" class="alert alert-danger mt-4" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="error-message"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function checkPropagation(useStreaming = true) {
+    const domain = document.getElementById('domain').value.trim();
+    
+    if (!domain) {
+        alert('Por favor, digite um domínio');
+        return;
+    }
+    
+    // Validação básica de domínio
+    if (!/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(domain)) {
+        alert('Por favor, digite um domínio válido (exemplo: google.com)');
+        return;
+    }
+    
+    // Resetar estado
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('error').style.display = 'none';
+    
+    // Resetar tabela e contadores
+    document.getElementById('dns-servers-table').innerHTML = '';
+    serversData = [];
+    
+    if (useStreaming) {
+        // Atualizar texto de loading para streaming
+        document.getElementById('total-servers').textContent = '54';
+        document.querySelector('#loading p.small').textContent = 'Resultados aparecem em tempo real conforme completam';
+        
+        // Usar Server-Sent Events para streaming
+        const eventSource = new EventSource(`/api/dns-propagation-stream/${encodeURIComponent(domain)}`);
+        
+        eventSource.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                
+                switch(data.type) {
+                    case 'init':
+                        handleInit(data);
+                        break;
+                    case 'progress':
+                        handleProgress(data);
+                        break;
+                    case 'final':
+                        handleFinal(data);
+                        eventSource.close();
+                        break;
+                    case 'error':
+                        showError(data.error);
+                        eventSource.close();
+                        break;
+                }
+            } catch (e) {
+                console.error('Erro parsing JSON:', e);
+            }
+        };
+        
+        eventSource.onerror = function(event) {
+            eventSource.close();
+            console.log('Streaming falhou, tentando API completa...');
+            
+            // Tentar API completa (50+ servidores sem streaming)
+            fetch(`/api/dns-propagation-full/${encodeURIComponent(domain)}`)
+                .then(response => {
+                    if (response.status === 429) {
+                        throw new Error('Rate limit atingido. Usando modo rápido...');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('loading').style.display = 'none';
+                    
+                    if (data.error) {
+                        showError(data.error);
+                    } else {
+                        showResults(data);
+                    }
+                })
+                .catch(error => {
+                    console.log('API completa falhou, usando modo rápido:', error.message);
+                    checkPropagation(false); // Fallback final para modo rápido
+                });
+        };
+    } else {
+        // Modo rápido - API normal
+        document.getElementById('total-servers').textContent = '4';
+        document.querySelector('#loading p.small').textContent = 'Testando principais servidores DNS';
+        
+        fetch(`/api/dns-propagation/${encodeURIComponent(domain)}`)
+            .then(response => {
+                if (response.status === 429) {
+                    throw new Error('Rate limit atingido. Tente novamente em alguns minutos.');
+                }
+                return response.json();
+            })
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    showResults(data);
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                showError(error.message);
+            });
+    }
+}
+
+function handleInit(data) {
+    document.getElementById('total-servers').textContent = data.total;
+    document.getElementById('progress-text').textContent = `0 de ${data.total} servidores`;
+    document.getElementById('results').style.display = 'block';
+    
+    // Mostrar área de resultados mas vazia
+    document.getElementById('servers-tested').textContent = data.total;
+    document.getElementById('servers-success').textContent = '0';
+    document.getElementById('unique-ips').textContent = '0';
+    updateFilterCounts([]);
+}
+
+function handleProgress(data) {
+    const result = data.result;
+    const completed = data.completed;
+    const total = data.total;
+    const percentage = data.percentage;
+    
+    // Atualizar barra de progresso
+    const progressBar = document.getElementById('progress-bar');
+    progressBar.style.width = percentage + '%';
+    document.getElementById('progress-text').textContent = `${completed} de ${total} servidores (${percentage}%)`;
+    
+    // Adicionar resultado à tabela
+    addServerToTable(result);
+    
+    // Atualizar estatísticas
+    serversData.push(result);
+    updateStatistics();
+}
+
+function handleFinal(data) {
+    document.getElementById('loading').style.display = 'none';
+    
+    // Mostrar análise final
+    showFinalAnalysis(data);
+}
+
+function addServerToTable(server) {
+    const tbody = document.getElementById('dns-servers-table');
+    const row = tbody.insertRow();
+    
+    // Nome do servidor
+    const nameCell = row.insertCell();
+    nameCell.innerHTML = `<strong>${server.server}</strong>`;
+    
+    // IP do servidor
+    const ipCell = row.insertCell();
+    ipCell.textContent = server.server_ip;
+    
+    // Status
+    const statusCell = row.insertCell();
+    if (server.status === 'success') {
+        statusCell.innerHTML = '<span class="badge bg-success">Sucesso</span>';
+    } else {
+        statusCell.innerHTML = '<span class="badge bg-danger">Erro</span>';
+    }
+    
+    // IPs resolvidos
+    const ipsCell = row.insertCell();
+    if (server.status === 'success' && server.resolved_ips.length > 0) {
+        ipsCell.innerHTML = server.resolved_ips.map(ip => 
+            `<span class="badge bg-light text-dark me-1">${ip}</span>`
+        ).join('');
+    } else if (server.status === 'error') {
+        ipsCell.innerHTML = '<span class="text-muted">Erro na consulta</span>';
+    } else {
+        ipsCell.innerHTML = '<span class="text-muted">Nenhum registro</span>';
+    }
+    
+    // Tempo de resposta
+    const timeCell = row.insertCell();
+    if (server.status === 'success') {
+        timeCell.innerHTML = `<span class="badge bg-info">${server.response_time}ms</span>`;
+    } else {
+        timeCell.textContent = '-';
+    }
+    
+    // Animar a linha nova
+    row.style.opacity = '0';
+    setTimeout(() => {
+        row.style.transition = 'opacity 0.5s';
+        row.style.opacity = '1';
+    }, 100);
+}
+
+function updateStatistics() {
+    const successfulServers = serversData.filter(s => s.status === 'success').length;
+    document.getElementById('servers-success').textContent = successfulServers;
+    
+    // Calcular IPs únicos até agora
+    const allIps = new Set();
+    serversData.filter(s => s.status === 'success').forEach(s => {
+        s.resolved_ips.forEach(ip => allIps.add(ip));
+    });
+    document.getElementById('unique-ips').textContent = allIps.size;
+    
+    // Atualizar contadores dos filtros
+    updateFilterCounts(serversData);
+}
+
+function showFinalAnalysis(data) {
+    // Status geral
+    const statusDiv = document.getElementById('propagation-status');
+    const statusBadge = document.getElementById('status-badge');
+    
+    if (data.propagated) {
+        statusDiv.className = 'alert alert-success mb-4';
+        statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> <strong>Propagação Completa!</strong> O domínio está resolvendo consistentemente na maioria dos servidores DNS.';
+        statusBadge.className = 'badge bg-success fs-6';
+        statusBadge.textContent = 'Propagado';
+    } else {
+        statusDiv.className = 'alert alert-warning mb-4';
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <strong>Propagação em Andamento</strong> O domínio ainda não está totalmente propagado. Diferentes servidores DNS estão retornando resultados diferentes.';
+        statusBadge.className = 'badge bg-warning fs-6';
+        statusBadge.textContent = 'Propagando';
+    }
+    
+    // Lista de IPs únicos finais
+    const ipList = document.getElementById('ip-list');
+    ipList.innerHTML = '';
+    
+    if (data.unique_ips.length > 0) {
+        data.unique_ips.forEach(ip => {
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-primary me-1';
+            badge.textContent = ip;
+            ipList.appendChild(badge);
+        });
+    } else {
+        ipList.innerHTML = '<span class="text-muted">Nenhum IP encontrado</span>';
+    }
+}
+
+function showResults(data) {
+    // Status geral
+    const statusDiv = document.getElementById('propagation-status');
+    const statusBadge = document.getElementById('status-badge');
+    
+    if (data.propagated) {
+        statusDiv.className = 'alert alert-success mb-4';
+        statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> <strong>Propagação Completa!</strong> O domínio está resolvendo consistentemente em todos os servidores DNS.';
+        statusBadge.className = 'badge bg-success fs-6';
+        statusBadge.textContent = 'Propagado';
+    } else {
+        statusDiv.className = 'alert alert-warning mb-4';
+        statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <strong>Propagação em Andamento</strong> O domínio ainda não está totalmente propagado. Diferentes servidores DNS estão retornando resultados diferentes.';
+        statusBadge.className = 'badge bg-warning fs-6';
+        statusBadge.textContent = 'Propagando';
+    }
+    
+    // Estatísticas
+    const totalServers = data.servers.length;
+    const successfulServers = data.servers.filter(s => s.status === 'success').length;
+    
+    document.getElementById('servers-tested').textContent = totalServers;
+    document.getElementById('servers-success').textContent = successfulServers;
+    document.getElementById('unique-ips').textContent = data.unique_ips.length;
+    
+    // Atualizar contadores dos filtros
+    updateFilterCounts(data.servers);
+    
+    // Tabela de servidores
+    const tbody = document.getElementById('dns-servers-table');
+    tbody.innerHTML = '';
+    
+    data.servers.forEach(server => {
+        const row = tbody.insertRow();
+        
+        // Nome do servidor
+        const nameCell = row.insertCell();
+        nameCell.innerHTML = `<strong>${server.server}</strong>`;
+        
+        // IP do servidor
+        const ipCell = row.insertCell();
+        ipCell.textContent = server.server_ip;
+        
+        // Status
+        const statusCell = row.insertCell();
+        if (server.status === 'success') {
+            statusCell.innerHTML = '<span class="badge bg-success">Sucesso</span>';
+        } else {
+            statusCell.innerHTML = '<span class="badge bg-danger">Erro</span>';
+        }
+        
+        // IPs resolvidos
+        const ipsCell = row.insertCell();
+        if (server.status === 'success' && server.resolved_ips.length > 0) {
+            ipsCell.innerHTML = server.resolved_ips.map(ip => 
+                `<span class="badge bg-light text-dark me-1">${ip}</span>`
+            ).join('');
+        } else if (server.status === 'error') {
+            ipsCell.innerHTML = '<span class="text-muted">Erro na consulta</span>';
+        } else {
+            ipsCell.innerHTML = '<span class="text-muted">Nenhum registro</span>';
+        }
+        
+        // Tempo de resposta
+        const timeCell = row.insertCell();
+        if (server.status === 'success') {
+            timeCell.innerHTML = `<span class="badge bg-info">${server.response_time}ms</span>`;
+        } else {
+            timeCell.textContent = '-';
+        }
+    });
+    
+    // Lista de IPs únicos
+    const ipList = document.getElementById('ip-list');
+    ipList.innerHTML = '';
+    
+    if (data.unique_ips.length > 0) {
+        data.unique_ips.forEach(ip => {
+            const badge = document.createElement('span');
+            badge.className = 'badge bg-primary';
+            badge.textContent = ip;
+            ipList.appendChild(badge);
+        });
+    } else {
+        ipList.innerHTML = '<span class="text-muted">Nenhum IP encontrado</span>';
+    }
+    
+    document.getElementById('results').style.display = 'block';
+}
+
+function showError(message) {
+    document.getElementById('error-message').textContent = message;
+    document.getElementById('error').style.display = 'block';
+}
+
+// Variável global para armazenar dados dos servidores
+let serversData = [];
+
+// Função para filtrar servidores
+function filterServers(type) {
+    const tbody = document.getElementById('dns-servers-table');
+    const rows = tbody.querySelectorAll('tr');
+    
+    rows.forEach(row => {
+        const statusBadge = row.querySelector('.badge');
+        const timeBadge = row.querySelector('.badge.bg-info');
+        
+        let show = false;
+        
+        switch(type) {
+            case 'all':
+                show = true;
+                break;
+            case 'success':
+                show = statusBadge && statusBadge.textContent === 'Sucesso';
+                break;
+            case 'error':
+                show = statusBadge && statusBadge.textContent === 'Erro';
+                break;
+            case 'fast':
+                if (timeBadge) {
+                    const time = parseFloat(timeBadge.textContent.replace('ms', ''));
+                    show = time < 100;
+                }
+                break;
+        }
+        
+        row.style.display = show ? '' : 'none';
+    });
+    
+    // Atualizar botões ativos
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+}
+
+// Função para atualizar contadores dos filtros
+function updateFilterCounts(servers) {
+    const all = servers.length;
+    const success = servers.filter(s => s.status === 'success').length;
+    const error = servers.filter(s => s.status === 'error').length;
+    const fast = servers.filter(s => s.status === 'success' && s.response_time < 100).length;
+    
+    document.getElementById('count-all').textContent = all;
+    document.getElementById('count-success').textContent = success;
+    document.getElementById('count-error').textContent = error;
+    document.getElementById('count-fast').textContent = fast;
+}
+
+// Enter key support
+document.getElementById('domain').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        checkPropagation();
+    }
+});
+</script>
+{% endblock %}

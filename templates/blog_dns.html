@@ -1,0 +1,196 @@
+{% extends "blog_base.html" %}
+
+{% block title %}Como funciona o DNS? Guia Completo - IPShow{% endblock %}
+{% block description %}Guia completo sobre DNS: processo de resolução, tipos de registros, cache, TTL, segurança, comandos práticos e troubleshooting.{% endblock %}
+
+{% block article_title %}DNS{% endblock %}
+{% block article_title_full %}Como funciona o DNS? Guia Completo do Sistema de Nomes{% endblock %}
+{% block article_read_time %}8 min{% endblock %}
+
+{% block article_content %}
+<p class="lead">O DNS (Domain Name System) é a espinha dorsal da internet moderna. Sem ele, seria impossível navegar na web usando nomes como google.com ou facebook.com. Entenda como funciona este sistema fundamental que traduz nomes legíveis em endereços IP.</p>
+
+<h2>📚 O que é DNS?</h2>
+<p>O DNS é um sistema hierárquico e distribuído que traduz nomes de domínio (como <code>exemplo.com</code>) em endereços IP (como <code>192.168.1.1</code>). É como uma "agenda telefônica" da internet - ao invés de decorar números complexos, você usa nomes simples.</p>
+
+<div class="alert alert-primary">
+    <h5>💡 Analogia Simples</h5>
+    <p>Imagine que você quer ligar para um amigo. Ao invés de decorar o número <code>+55 11 99999-9999</code>, você salva o contato como "João". O DNS faz exatamente isso para sites!</p>
+</div>
+
+<h2>🔍 Processo Detalhado de Resolução DNS</h2>
+<p>Quando você digita <code>www.google.com</code> no navegador, acontece uma série complexa de consultas:</p>
+
+<h3>Passo 1: Cache Local</h3>
+<p>O sistema primeiro verifica se já conhece o IP do domínio:</p>
+<ul>
+    <li><strong>Browser Cache:</strong> Navegador verifica seu cache interno</li>
+    <li><strong>OS Cache:</strong> Sistema operacional verifica o cache do sistema</li>
+    <li><strong>Hosts File:</strong> Verifica o arquivo <code>/etc/hosts</code> (Linux/Mac) ou <code>C:\Windows\System32\drivers\etc\hosts</code> (Windows)</li>
+</ul>
+
+<h3>Passo 2: Resolver Recursivo</h3>
+<p>Se não encontrou no cache, a consulta vai para o servidor DNS do seu provedor (ISP). Este servidor é chamado de "resolver recursivo" porque faz todo o trabalho pesado para você.</p>
+
+<h3>Passo 3: Root Servers</h3>
+<p>O resolver consulta um dos 13 grupos de servidores raiz espalhados pelo mundo. Estes servidores conhecem onde encontrar informações sobre cada TLD (.com, .org, .br, etc.).</p>
+
+<h3>Passo 4: TLD Servers</h3>
+<p>Os servidores raiz direcionam para os servidores do TLD correspondente. Por exemplo, para <code>.com</code>, existem servidores específicos que conhecem todos os domínios <code>.com</code>.</p>
+
+<h3>Passo 5: Authoritative Servers</h3>
+<p>Finalmente, a consulta chega aos servidores autoritativos do domínio, que conhecem exatamente qual IP corresponde ao nome solicitado.</p>
+
+<h3>Passo 6: Resposta e Cache</h3>
+<p>O IP é retornado através de toda a cadeia, e cada servidor faz cache da informação por um tempo determinado (TTL - Time To Live).</p>
+
+<h2>📋 Tipos de Registros DNS Explicados</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>Função</th>
+                <th>Exemplo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>A</strong></td>
+                <td>Aponta para endereço IPv4</td>
+                <td>exemplo.com → 192.168.1.1</td>
+            </tr>
+            <tr>
+                <td><strong>AAAA</strong></td>
+                <td>Aponta para endereço IPv6</td>
+                <td>exemplo.com → 2001:db8::1</td>
+            </tr>
+            <tr>
+                <td><strong>CNAME</strong></td>
+                <td>Alias/apelido para outro domínio</td>
+                <td>www.exemplo.com → exemplo.com</td>
+            </tr>
+            <tr>
+                <td><strong>MX</strong></td>
+                <td>Servidores de email</td>
+                <td>exemplo.com → mail.exemplo.com</td>
+            </tr>
+            <tr>
+                <td><strong>TXT</strong></td>
+                <td>Informações textuais</td>
+                <td>SPF, DKIM, verificação de domínio</td>
+            </tr>
+            <tr>
+                <td><strong>NS</strong></td>
+                <td>Servidores de nomes autoritativos</td>
+                <td>exemplo.com → ns1.exemplo.com</td>
+            </tr>
+            <tr>
+                <td><strong>PTR</strong></td>
+                <td>DNS reverso (IP → nome)</td>
+                <td>192.168.1.1 → exemplo.com</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<h2>⚡ DNS Cache e TTL</h2>
+<p>O TTL (Time To Live) determina por quanto tempo um registro DNS pode ser cached:</p>
+<ul>
+    <li><strong>TTL baixo (60-300s):</strong> Mudanças rápidas, mais consultas</li>
+    <li><strong>TTL alto (3600-86400s):</strong> Menos consultas, mudanças mais lentas</li>
+</ul>
+
+<h2>🔧 Comandos Úteis para DNS</h2>
+<div class="bg-light p-3 rounded">
+    <p><strong>Linux/Mac:</strong></p>
+    <pre><code># Consulta DNS simples
+nslookup google.com
+
+# Consulta específica
+dig google.com MX
+
+# DNS reverso
+dig -x 8.8.8.8</code></pre>
+    
+    <p class="mt-3"><strong>Windows:</strong></p>
+    <pre><code># Consulta DNS
+nslookup google.com
+
+# Limpar cache DNS
+ipconfig /flushdns</code></pre>
+</div>
+
+<h2>🛡️ Segurança DNS</h2>
+<h3>DNS sobre HTTPS (DoH)</h3>
+<p>Encrypta consultas DNS usando HTTPS, impedindo que ISPs vejam quais sites você visita.</p>
+
+<h3>DNS sobre TLS (DoT)</h3>
+<p>Similar ao DoH, mas usa TLS diretamente na porta 853.</p>
+
+<h3>DNSSEC</h3>
+<p>Sistema de assinaturas digitais que garante a autenticidade das respostas DNS.</p>
+
+<h2>📊 Servidores DNS Públicos Populares</h2>
+<div class="row">
+    <div class="col-md-6">
+        <h5>Google DNS</h5>
+        <ul>
+            <li>8.8.8.8</li>
+            <li>8.8.4.4</li>
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h5>Cloudflare DNS</h5>
+        <ul>
+            <li>1.1.1.1</li>
+            <li>1.0.0.1</li>
+        </ul>
+    </div>
+</div>
+
+<div class="alert alert-success mt-4">
+    <h5>🎯 Teste Prático</h5>
+    <p><strong>Experimente agora:</strong> Use nossa <a href="/dns-lookup" class="alert-link">ferramenta de DNS Lookup</a> para explorar os registros DNS de qualquer domínio! Digite um site que você conhece e veja todos os tipos de registros.</p>
+</div>
+
+<h2>❓ Problemas Comuns de DNS</h2>
+<ul>
+    <li><strong>DNS não resolve:</strong> Verifique sua conexão e servidores DNS</li>
+    <li><strong>Site lento:</strong> Pode ser demora na resolução DNS</li>
+    <li><strong>Cache incorreto:</strong> Limpe o cache DNS do sistema</li>
+    <li><strong>Propagação:</strong> Mudanças DNS podem demorar até 48h para se propagar globalmente</li>
+</ul>
+
+<div class="alert alert-info">
+    <h5>📖 Para saber mais</h5>
+    <p>O DNS é fundamental para entender redes. Continue aprendendo com nossos outros artigos sobre <a href="/blog/subnetting">Subnetting</a> e <a href="/blog/seguranca">Segurança de Rede</a>!</p>
+</div>
+{% endblock %}
+
+{% block related_articles %}
+<div class="col-md-4">
+    <div class="card">
+        <div class="card-body">
+            <h6><a href="/blog/subnetting">Guia de Subnetting</a></h6>
+            <small class="text-muted">Aprenda a dividir redes IP eficientemente</small>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="card">
+        <div class="card-body">
+            <h6><a href="/blog/seguranca">Segurança de Rede</a></h6>
+            <small class="text-muted">Proteja sua infraestrutura de rede</small>
+        </div>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="card">
+        <div class="card-body">
+            <h6><a href="/blog/ipv6">IPv4 vs IPv6</a></h6>
+            <small class="text-muted">O futuro do endereçamento IP</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Geolocalização de IP - IPShow{% endblock %}
+{% block description %}Localize geograficamente qualquer endereço IP. Descubra país, cidade, ISP, ASN e outras informações de localização.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1><i class="fas fa-map-marker-alt text-danger"></i> Geolocalização de IP</h1>
+                <p class="lead">Descubra a localização geográfica de qualquer IP</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="ip" class="form-label">
+                            <i class="fas fa-search"></i> Endereço IP para localizar
+                        </label>
+                        <div class="input-group">
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="ip" 
+                                   placeholder="8.8.8.8 ou 2001:4860:4860::8888"
+                                   value="{{ client_ip }}">
+                            <button class="btn btn-danger" onclick="geolocateIP()">
+                                <i class="fas fa-map-marker-alt"></i> Localizar
+                            </button>
+                        </div>
+                        <div class="form-text">
+                            Digite um endereço IPv4 ou IPv6. O campo já está preenchido com seu IP atual.
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="useMyIP()">
+                            <i class="fas fa-user"></i> Meu IP
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="setIP('8.8.8.8')">
+                            <i class="fas fa-globe"></i> Google DNS
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="setIP('1.1.1.1')">
+                            <i class="fas fa-cloud"></i> Cloudflare
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="setIP('208.67.222.222')">
+                            <i class="fas fa-shield-alt"></i> OpenDNS
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Loading -->
+            <div id="loading" class="text-center py-4" style="display: none;">
+                <div class="spinner-border text-danger" role="status">
+                    <span class="visually-hidden">Localizando...</span>
+                </div>
+                <p class="mt-2">Obtendo informações de geolocalização...</p>
+            </div>
+            
+            <!-- Results -->
+            <div id="results" style="display: none;">
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-globe"></i> Informações de Geolocalização
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Resumo -->
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-map-marker-alt fa-2x text-danger mb-2"></i>
+                                        <h6>Localização</h6>
+                                        <span id="location-summary" class="fw-bold"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-wifi fa-2x text-primary mb-2"></i>
+                                        <h6>Provedor</h6>
+                                        <span id="isp-summary" class="fw-bold"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-clock fa-2x text-success mb-2"></i>
+                                        <h6>Fuso Horário</h6>
+                                        <span id="timezone-summary" class="fw-bold"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Detalhes -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-info-circle"></i> Informações Gerais</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Endereço IP:</strong></td>
+                                        <td id="ip-address" class="font-monospace"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>País:</strong></td>
+                                        <td id="country"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Código do País:</strong></td>
+                                        <td id="country-code"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Estado/Região:</strong></td>
+                                        <td id="region"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Cidade:</strong></td>
+                                        <td id="city"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>CEP:</strong></td>
+                                        <td id="zip"></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-network-wired"></i> Informações de Rede</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>ISP:</strong></td>
+                                        <td id="isp"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Organização:</strong></td>
+                                        <td id="organization"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>ASN:</strong></td>
+                                        <td id="asn" class="font-monospace"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Fuso Horário:</strong></td>
+                                        <td id="timezone"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>É Proxy:</strong></td>
+                                        <td id="is-proxy"></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>É Hosting:</strong></td>
+                                        <td id="is-hosting"></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Coordenadas -->
+                        <div class="mt-4">
+                            <h6><i class="fas fa-crosshairs"></i> Coordenadas Geográficas</h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6>Latitude</h6>
+                                            <span id="latitude" class="fs-4 text-primary font-monospace"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body text-center">
+                                            <h6>Longitude</h6>
+                                            <span id="longitude" class="fs-4 text-primary font-monospace"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Links para mapas -->
+                            <div class="mt-3 text-center">
+                                <h6>Ver no Mapa</h6>
+                                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                                    <a id="google-maps-link" class="btn btn-outline-primary btn-sm" target="_blank">
+                                        <i class="fas fa-map"></i> Google Maps
+                                    </a>
+                                    <a id="openstreetmap-link" class="btn btn-outline-success btn-sm" target="_blank">
+                                        <i class="fas fa-map-marked-alt"></i> OpenStreetMap
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error -->
+            <div id="error" class="alert alert-danger mt-4" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="error-message"></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function geolocateIP() {
+    const ip = document.getElementById('ip').value.trim();
+    
+    if (!ip) {
+        alert('Por favor, digite um endereço IP');
+        return;
+    }
+    
+    // Validação básica de IP
+    if (!isValidIP(ip)) {
+        alert('Por favor, digite um endereço IP válido');
+        return;
+    }
+    
+    // Mostrar loading
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('error').style.display = 'none';
+    
+    // Fazer requisição
+    fetch(`/api/ip-geolocation/${encodeURIComponent(ip)}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loading').style.display = 'none';
+            
+            if (data.error) {
+                showError(data.error);
+            } else {
+                showResults(data);
+            }
+        })
+        .catch(error => {
+            document.getElementById('loading').style.display = 'none';
+            showError('Erro ao obter geolocalização: ' + error.message);
+        });
+}
+
+function showResults(data) {
+    // Resumo
+    document.getElementById('location-summary').textContent = `${data.city}, ${data.country}`;
+    document.getElementById('isp-summary').textContent = data.isp || 'N/A';
+    document.getElementById('timezone-summary').textContent = data.timezone || 'N/A';
+    
+    // Informações gerais
+    document.getElementById('ip-address').textContent = data.ip;
+    document.getElementById('country').textContent = data.country + (data.country_code ? ` (${data.country_code})` : '');
+    document.getElementById('country-code').textContent = data.country_code || 'N/A';
+    document.getElementById('region').textContent = data.region || 'N/A';
+    document.getElementById('city').textContent = data.city || 'N/A';
+    document.getElementById('zip').textContent = data.zip_code || 'N/A';
+    
+    // Informações de rede
+    document.getElementById('isp').textContent = data.isp || 'N/A';
+    document.getElementById('organization').textContent = data.organization || 'N/A';
+    document.getElementById('asn').textContent = data.as_number || 'N/A';
+    document.getElementById('timezone').textContent = data.timezone || 'N/A';
+    document.getElementById('is-proxy').innerHTML = data.is_proxy ? 
+        '<span class="badge bg-warning">Sim</span>' : 
+        '<span class="badge bg-success">Não</span>';
+    document.getElementById('is-hosting').innerHTML = data.is_hosting ? 
+        '<span class="badge bg-info">Sim</span>' : 
+        '<span class="badge bg-secondary">Não</span>';
+    
+    // Coordenadas
+    document.getElementById('latitude').textContent = data.latitude || '0';
+    document.getElementById('longitude').textContent = data.longitude || '0';
+    
+    // Links para mapas
+    const lat = data.latitude || 0;
+    const lon = data.longitude || 0;
+    
+    document.getElementById('google-maps-link').href = 
+        `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+    document.getElementById('openstreetmap-link').href = 
+        `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}&zoom=12`;
+    
+    document.getElementById('results').style.display = 'block';
+}
+
+function showError(message) {
+    document.getElementById('error-message').textContent = message;
+    document.getElementById('error').style.display = 'block';
+}
+
+function isValidIP(ip) {
+    // IPv4
+    const ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+    
+    // IPv6 (simplificado)
+    const ipv6Regex = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$/;
+    
+    // IPv6 com compressão
+    const ipv6CompressedRegex = /^(([0-9a-fA-F]{1,4}:)*)?::([0-9a-fA-F]{1,4}:)*[0-9a-fA-F]{1,4}$|^::$/;
+    
+    return ipv4Regex.test(ip) || ipv6Regex.test(ip) || ipv6CompressedRegex.test(ip);
+}
+
+function useMyIP() {
+    // Pegar o IP atual da API
+    fetch('/api/myip')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('ip').value = data.ip;
+        })
+        .catch(error => {
+            console.error('Erro ao obter IP:', error);
+        });
+}
+
+function setIP(ip) {
+    document.getElementById('ip').value = ip;
+}
+
+// Enter key support
+document.getElementById('ip').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        geolocateIP();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Calculadora de Subnet - Calculadora IP Online{% endblock %}
+{% block description %}Calculadora gratuita de subnet e máscaras de rede. Calcule sub-redes, hosts disponíveis, endereços de rede e broadcast automaticamente.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1><i class="fas fa-calculator text-info"></i> Calculadora de Subnet</h1>
+                <p class="lead">Calcule sub-redes e máscaras de rede</p>
+            </div>
+            
+            <!-- Tool -->
+            <div class="card">
+                <div class="card-body">
+                    <form id="subnetForm">
+                        <div class="mb-3">
+                            <label for="network" class="form-label">Rede (CIDR)</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="network" 
+                                       placeholder="192.168.1.0/24" required>
+                                <button class="btn btn-info" type="submit">
+                                    <i class="fas fa-calculator"></i> Calcular
+                                </button>
+                            </div>
+                            <div class="form-text">Formato: IP/CIDR (exemplo: 192.168.1.0/24)</div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-success w-100" onclick="useExample('192.168.1.0/24')">
+                                    Exemplo /24
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-warning w-100" onclick="useExample('10.0.0.0/16')">
+                                    Exemplo /16
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-danger w-100" onclick="useExample('172.16.0.0/12')">
+                                    Exemplo /12
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <div id="loading" class="text-center d-none">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="visually-hidden">Carregando...</span>
+                        </div>
+                    </div>
+                    
+                    <div id="results"></div>
+                </div>
+            </div>
+            
+            <!-- CIDR Reference -->
+            <div class="mt-5">
+                <h3>Referência CIDR</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>CIDR</th>
+                                <th>Máscara de Sub-rede</th>
+                                <th>Hosts Disponíveis</th>
+                                <th>Uso Comum</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>/8</td>
+                                <td>255.0.0.0</td>
+                                <td>16,777,214</td>
+                                <td>Redes Classe A</td>
+                            </tr>
+                            <tr>
+                                <td>/16</td>
+                                <td>255.255.0.0</td>
+                                <td>65,534</td>
+                                <td>Redes Classe B</td>
+                            </tr>
+                            <tr>
+                                <td>/24</td>
+                                <td>255.255.255.0</td>
+                                <td>254</td>
+                                <td>Redes Classe C</td>
+                            </tr>
+                            <tr>
+                                <td>/25</td>
+                                <td>255.255.255.128</td>
+                                <td>126</td>
+                                <td>Sub-rede pequena</td>
+                            </tr>
+                            <tr>
+                                <td>/26</td>
+                                <td>255.255.255.192</td>
+                                <td>62</td>
+                                <td>Sub-rede muito pequena</td>
+                            </tr>
+                            <tr>
+                                <td>/27</td>
+                                <td>255.255.255.224</td>
+                                <td>30</td>
+                                <td>Escritórios pequenos</td>
+                            </tr>
+                            <tr>
+                                <td>/28</td>
+                                <td>255.255.255.240</td>
+                                <td>14</td>
+                                <td>Dispositivos específicos</td>
+                            </tr>
+                            <tr>
+                                <td>/30</td>
+                                <td>255.255.255.252</td>
+                                <td>2</td>
+                                <td>Links ponto-a-ponto</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Educational Content -->
+            <div class="mt-4">
+                <h3>Como usar a Calculadora</h3>
+                <ol>
+                    <li>Digite o endereço de rede no formato CIDR (ex: 192.168.1.0/24)</li>
+                    <li>Clique em "Calcular" para ver os resultados</li>
+                    <li>Analise as informações da sub-rede calculada</li>
+                </ol>
+                
+                <div class="alert alert-info">
+                    <strong>Dica:</strong> Use os botões de exemplo para testar 
+                    diferentes tipos de rede comumente utilizados.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('subnetForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    calculateSubnet();
+});
+
+function calculateSubnet() {
+    const network = document.getElementById('network').value.trim();
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    
+    if (!network) return;
+    
+    loading.classList.remove('d-none');
+    results.innerHTML = '';
+    
+    fetch(`/api/subnet/${network}`)
+        .then(response => response.json())
+        .then(data => {
+            loading.classList.add('d-none');
+            displaySubnetResults(data, network);
+        })
+        .catch(error => {
+            loading.classList.add('d-none');
+            results.innerHTML = `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+        });
+}
+
+function useExample(example) {
+    document.getElementById('network').value = example;
+    calculateSubnet();
+}
+
+function displaySubnetResults(data, network) {
+    const results = document.getElementById('results');
+    
+    if (data.error) {
+        results.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+        return;
+    }
+    
+    let html = '<div class="result-box">';
+    html += `<h5>Resultado para: ${network}</h5>`;
+    html += '<div class="row">';
+    
+    // Informações básicas
+    html += '<div class="col-md-6">';
+    html += '<h6>Informações da Rede</h6>';
+    html += '<table class="table table-sm">';
+    html += `<tr><td><strong>Endereço de Rede:</strong></td><td><code>${data.network}</code></td></tr>`;
+    html += `<tr><td><strong>Máscara de Sub-rede:</strong></td><td><code>${data.netmask}</code></td></tr>`;
+    html += `<tr><td><strong>Broadcast:</strong></td><td><code>${data.broadcast}</code></td></tr>`;
+    html += '</table>';
+    html += '</div>';
+    
+    // Estatísticas
+    html += '<div class="col-md-6">';
+    html += '<h6>Estatísticas</h6>';
+    html += '<table class="table table-sm">';
+    html += `<tr><td><strong>Total de Endereços:</strong></td><td><span class="badge bg-primary">${data.num_addresses}</span></td></tr>`;
+    html += `<tr><td><strong>Hosts Utilizáveis:</strong></td><td><span class="badge bg-success">${data.hosts}</span></td></tr>`;
+    
+    if (data.first_host) {
+        html += `<tr><td><strong>Primeiro Host:</strong></td><td><code>${data.first_host}</code></td></tr>`;
+        html += `<tr><td><strong>Último Host:</strong></td><td><code>${data.last_host}</code></td></tr>`;
+    }
+    
+    html += '</table>';
+    html += '</div>';
+    
+    html += '</div>';
+    
+    // Notas importantes
+    html += '<div class="mt-3">';
+    html += '<h6>Notas Importantes:</h6>';
+    html += '<ul>';
+    html += '<li>O endereço de rede e broadcast não podem ser atribuídos a hosts</li>';
+    html += '<li>Por isso, hosts utilizáveis = total de endereços - 2</li>';
+    html += '<li>Para redes /31 e /32, as regras são diferentes</li>';
+    html += '</ul>';
+    html += '</div>';
+    
+    html += '</div>';
+    results.innerHTML = html;
+}
+</script>
+{% endblock %}

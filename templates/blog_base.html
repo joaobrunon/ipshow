@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">IPShow</a></li>
+                    <li class="breadcrumb-item"><a href="/blog">Blog</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{% block article_title %}Artigo{% endblock %}</li>
+                </ol>
+            </nav>
+            
+            <!-- Article Header -->
+            <div class="text-center mb-5">
+                <h1>{% block article_title_full %}Título do Artigo{% endblock %}</h1>
+                <div class="text-muted">
+                    <i class="fas fa-calendar"></i> {% block article_date %}7 de Janeiro, 2024{% endblock %} •
+                    <i class="fas fa-clock"></i> {% block article_read_time %}5 min{% endblock %} de leitura •
+                    <i class="fas fa-user"></i> Equipe IPShow
+                </div>
+            </div>
+            
+            <!-- Article Content -->
+            <article class="blog-article">
+                {% block article_content %}
+                <p>Conteúdo do artigo aqui...</p>
+                {% endblock %}
+            </article>
+            
+            <!-- Article Footer -->
+            <div class="mt-5 pt-4 border-top">
+                <div class="row">
+                    <div class="col-md-6">
+                        <a href="/blog" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Voltar ao Blog
+                        </a>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <h6>Explore nossas ferramentas:</h6>
+                        <a href="/dns-lookup" class="btn btn-sm btn-outline-primary me-2">DNS Lookup</a>
+                        <a href="/subnet-calc" class="btn btn-sm btn-outline-success">Calculadora IP</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Related Articles -->
+            <div class="mt-5">
+                <h4>Artigos Relacionados</h4>
+                <div class="row">
+                    {% block related_articles %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6><a href="/blog/dns">Como funciona o DNS?</a></h6>
+                                <small class="text-muted">Sistema de nomes de domínio explicado</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6><a href="/blog/subnetting">Guia de Subnetting</a></h6>
+                                <small class="text-muted">Aprenda a dividir redes IP</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.blog-article {
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+.blog-article h2 {
+    color: #667eea;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+}
+.blog-article h3 {
+    color: #495057;
+    margin-top: 1.5rem;
+    margin-bottom: 0.8rem;
+}
+.blog-article p {
+    margin-bottom: 1.2rem;
+}
+.blog-article code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.9rem;
+}
+.blog-article table {
+    margin: 1.5rem 0;
+}
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+}
+</style>
+{% endblock %}

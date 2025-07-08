@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Blog - Aprenda sobre Redes e DNS{% endblock %}
+{% block description %}Artigos educativos sobre redes de computadores, DNS, IP, subnetting e segurança. Aprenda com exemplos práticos e tutoriais.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="text-center mb-5">
+                <h1><i class="fas fa-blog text-info"></i> Blog - Aprenda sobre Redes</h1>
+                <p class="lead">Artigos educativos sobre tecnologias de rede</p>
+            </div>
+            
+            <!-- Blog Posts -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-server text-primary"></i> 
+                                Como funciona o DNS? Guia Completo
+                            </h5>
+                            <p class="card-text">
+                                Guia completo sobre DNS: processo de resolução, tipos de registros, 
+                                cache, TTL, segurança, comandos práticos e troubleshooting. 
+                                <small class="text-muted">📖 Leitura: 8 min</small>
+                            </p>
+                            <a href="/blog/dns" class="btn btn-primary">
+                                Leia Mais
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-network-wired text-success"></i> 
+                                Subnetting: Guia Completo
+                            </h5>
+                            <p class="card-text">
+                                Domine subnetting: matemática IP, VLSM, exemplos práticos, 
+                                comandos úteis e troubleshooting. Da teoria à prática.
+                                <small class="text-muted">📖 Leitura: 12 min</small>
+                            </p>
+                            <a href="/blog/subnetting" class="btn btn-success">
+                                Leia Mais
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-shield-alt text-warning"></i> 
+                                Fundamentos de Segurança
+                            </h5>
+                            <p class="card-text">
+                                Conceitos básicos de segurança em redes: firewalls, 
+                                VPNs, criptografia e boas práticas.
+                                <small class="text-muted">📖 Leitura: 10 min</small>
+                            </p>
+                            <a href="/blog/seguranca" class="btn btn-warning">
+                                Leia Mais
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-globe text-info"></i> 
+                                IPv4 vs IPv6
+                            </h5>
+                            <p class="card-text">
+                                Diferenças entre IPv4 e IPv6, por que a migração 
+                                é necessária e como se preparar.
+                                <small class="text-muted">📖 Leitura: 9 min</small>
+                            </p>
+                            <a href="/blog/ipv6" class="btn btn-info">
+                                Leia Mais
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}
